@@ -1,0 +1,45 @@
+{
+  "name": "pi-swarm",
+  "version": "1.0.0",
+  "description": "Multi-agent swarm orchestration extension, live Hive/Board Web UI, and skills for Pi Agent",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Espboxx/pi-swarm.git"
+  },
+  "homepage": "https://github.com/Espboxx/pi-swarm#readme",
+  "bugs": {
+    "url": "https://github.com/Espboxx/pi-swarm/issues"
+  },
+  "keywords": [
+    "pi-package",
+    "swarm",
+    "multi-agent"
+  ],
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "pi": {
+    "extensions": [
+      "./extensions/index.ts"
+    ],
+    "skills": [
+      "./skills"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-agent-core": "*",
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  },
+  "scripts": {
+    "typecheck": "node scripts/typecheck.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}
