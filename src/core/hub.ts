@@ -49,6 +49,7 @@ import type {
   WaitBoardResult,
   WorkspaceMode,
 } from "./types.ts";
+import { normalizeHubOrigin } from "./hub-url.ts";
 import { WorkerManager } from "./worker-manager.ts";
 import { cleanupWorkspace, prepareWorkspace } from "./workspace.ts";
 
@@ -145,6 +146,7 @@ export class SwarmHub {
   private coordinatorNextStep: number;
   private coordinatorWorking = false;
   private boardUrl = "";
+  private hubUrl = "";
   private roster: SwarmRoster;
   private board: BoardMessage[];
   private headSeq: number;
@@ -246,8 +248,20 @@ export class SwarmHub {
     this.ensureMonitorTimer();
   }
 
+  setHubUrl(url: string): void {
+    this.hubUrl = normalizeHubOrigin(url);
+  }
+
+  getHubUrl(): string {
+    if (this.hubUrl) return this.hubUrl;
+    return normalizeHubOrigin(this.boardUrl);
+  }
+
   setBoardUrl(url: string): void {
     this.boardUrl = url;
+    if (!this.hubUrl && url) {
+      this.hubUrl = normalizeHubOrigin(url);
+    }
     this.emitStateChange();
   }
 
@@ -450,7 +464,7 @@ export class SwarmHub {
       swarmId: this.swarmId,
       swarmDir: this.swarmDir,
       storageRoot: this.storageRoot,
-      hubUrl: this.boardUrl,
+      hubUrl: this.getHubUrl(),
       token: this.opts.token,
       artifactDir: dirs.artifactDir,
       sessionsDir: dirs.sessionsDir,

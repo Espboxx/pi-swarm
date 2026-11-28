@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { SwarmHub } from "../src/core/hub.ts";
+import { normalizeHubOrigin, resolveHubEndpoint } from "../src/core/hub-url.ts";
 import { appendTranscriptStep, ensureMemberDirs, writePlan } from "../src/core/storage.ts";
 import { SwarmWebServer } from "../src/web/server.ts";
 
@@ -320,6 +321,25 @@ describe("SwarmWebServer — static UI, Board APIs, /api/frame security & /inter
       const waitJson = await waitRes.json();
       assert.equal(waitJson.ok, true);
       assert.equal(waitJson.parked, true);
+
+      // Regression: board URL with ?conversationId=... must never corrupt worker /internal/* RPCs
+      const boardUrlWithQuery = `${url}/?conversationId=fixture-swarm`;
+      hub.setBoardUrl(boardUrlWithQuery);
+      assert.equal(hub.getBoardUrl(), boardUrlWithQuery);
+      assert.equal(hub.getHubUrl(), url);
+      assert.equal(normalizeHubOrigin(boardUrlWithQuery), url);
+      assert.equal(resolveHubEndpoint(boardUrlWithQuery, "/internal/post"), `${url}/internal/post`);
+
+      const querySafePost = await fetch(resolveHubEndpoint(boardUrlWithQuery, "/internal/post"), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ caller: "verifier", text: "Query-stripped RPC ok" }),
+      });
+      assert.equal(querySafePost.status, 200);
+      assert.equal((await querySafePost.json()).ok, true);
     } finally {
       await server.stop();
       await hub.shutdown();

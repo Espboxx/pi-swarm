@@ -1,4 +1,5 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { resolveHubEndpoint } from "../core/hub-url.ts";
 import { registerSwarmTools, type SwarmClient } from "./tools.js";
 
 function parseChannelsEnv(raw: string | undefined): string[] {
@@ -23,7 +24,7 @@ function parseChannelsEnv(raw: string | undefined): string[] {
 }
 
 export function registerWorkerExtension(pi: ExtensionAPI): void {
-    const hubUrl = (process.env.PI_SWARM_HUB_URL || "").replace(/\/+$/, "");
+    const hubUrl = (process.env.PI_SWARM_HUB_URL || "").trim();
     const token = process.env.PI_SWARM_TOKEN || "";
     const memberName =
         process.env.PI_SWARM_MEMBER || process.env.PI_SWARM_NAME || "worker";
@@ -40,7 +41,8 @@ export function registerWorkerExtension(pi: ExtensionAPI): void {
             return { ok: false, error: "PI_SWARM_HUB_URL is not set" } as any;
         }
         try {
-            const res = await fetch(`${hubUrl}${endpoint}`, {
+            const targetUrl = resolveHubEndpoint(hubUrl, endpoint);
+            const res = await fetch(targetUrl, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

@@ -250,6 +250,7 @@ export function registerCoordinatorExtension(pi: ExtensionAPI): void {
             });
             const started = await createdServer.start();
             const boardUrl = `${started.url}/?conversationId=${encodeURIComponent(createdHub.getSwarmId())}`;
+            createdHub.setHubUrl(started.url);
             createdHub.setBoardUrl(boardUrl);
 
             hub = createdHub;
